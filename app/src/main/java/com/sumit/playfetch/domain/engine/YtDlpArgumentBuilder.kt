@@ -51,12 +51,27 @@ object YtDlpArgumentBuilder {
 
     fun buildDownloadArgs(
         outputTemplate: String,
-        config: DownloadFormatConfig
+        config: DownloadFormatConfig,
+        quickJsPath: String? = null,
+        playerClientsOverride: String? = null,
+        forceIpv4: Boolean = true
     ): Map<String, String?> {
         val args = LinkedHashMap<String, String?>()
         args["--no-warnings"] = null
         args["--no-playlist"] = null
         args["--newline"] = null
+        args["--retries"] = "3"
+        args["--fragment-retries"] = "3"
+        if (forceIpv4) {
+            args["--force-ipv4"] = null
+        }
+        if (!quickJsPath.isNullOrBlank()) {
+            args["--js-runtimes"] = "quickjs:$quickJsPath"
+            args["--remote-components"] = "ejs:github"
+        }
+        if (!playerClientsOverride.isNullOrBlank()) {
+            args["--extractor-args"] = "youtube:player_client=$playerClientsOverride"
+        }
         args["-o"] = outputTemplate
 
         val heightFilter = config.resolution.maxHeight?.let { "[height<=$it]" } ?: ""

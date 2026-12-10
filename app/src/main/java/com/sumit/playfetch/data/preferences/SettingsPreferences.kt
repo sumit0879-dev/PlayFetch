@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.sumit.playfetch.domain.model.AudioContainer
@@ -31,7 +32,9 @@ data class UserSettings(
     val maxConcurrentDownloads: Int = 1,
     val wifiOnly: Boolean = false,
     val savePlaylistInSubfolder: Boolean = true,
-    val ytDlpVersion: String? = null
+    val ytDlpVersion: String? = null,
+    val onboardingCompleted: Boolean = false,
+    val lastYtDlpUpdateAt: Long = 0L
 ) {
     fun toFormatConfig(): DownloadFormatConfig = DownloadFormatConfig(
         mode = defaultMode,
@@ -57,6 +60,8 @@ class SettingsPreferences @Inject constructor(
         val WIFI_ONLY = booleanPreferencesKey("wifi_only")
         val PLAYLIST_SUBFOLDER = booleanPreferencesKey("playlist_subfolder")
         val YTDLP_VERSION = stringPreferencesKey("ytdlp_version")
+        val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        val LAST_YTDLP_UPDATE_AT = longPreferencesKey("last_ytdlp_update_at")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data.map { prefs ->
@@ -70,7 +75,9 @@ class SettingsPreferences @Inject constructor(
             maxConcurrentDownloads = (prefs[Keys.MAX_CONCURRENT] ?: 1).coerceIn(1, 3),
             wifiOnly = prefs[Keys.WIFI_ONLY] ?: false,
             savePlaylistInSubfolder = prefs[Keys.PLAYLIST_SUBFOLDER] ?: true,
-            ytDlpVersion = prefs[Keys.YTDLP_VERSION]
+            ytDlpVersion = prefs[Keys.YTDLP_VERSION],
+            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+            lastYtDlpUpdateAt = prefs[Keys.LAST_YTDLP_UPDATE_AT] ?: 0L
         )
     }
 
@@ -113,9 +120,16 @@ class SettingsPreferences @Inject constructor(
         }
     }
 
-    suspend fun setYtDlpVersion(version: String?) {
+    suspend fun setYtDlpVersion(version: String?, updatedAtMs: Long? = null) {
         context.dataStore.edit { prefs ->
             if (version == null) prefs.remove(Keys.YTDLP_VERSION) else prefs[Keys.YTDLP_VERSION] = version
+            if (updatedAtMs != null) prefs[Keys.LAST_YTDLP_UPDATE_AT] = updatedAtMs
+        }
+    }
+
+    suspend fun markOnboardingCompleted() {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.ONBOARDING_COMPLETED] = true
         }
     }
 

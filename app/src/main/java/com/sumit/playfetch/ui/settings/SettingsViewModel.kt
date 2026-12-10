@@ -126,6 +126,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun completeOnboarding() {
+        viewModelScope.launch {
+            settingsPreferences.markOnboardingCompleted()
+        }
+    }
+
     fun updateYtDlp(nightly: Boolean) {
         if (_uiStatus.value.isUpdatingEngine) return
         viewModelScope.launch {

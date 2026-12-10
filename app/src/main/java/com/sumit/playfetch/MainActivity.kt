@@ -21,10 +21,13 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private var pendingSharedText by mutableStateOf<String?>(null)
+    private var permissionTriggerVersion by mutableStateOf(0)
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ -> }
+    ) { _ ->
+        permissionTriggerVersion++
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +39,10 @@ class MainActivity : ComponentActivity() {
             PlayFetchTheme {
                 PlayFetchApp(
                     sharedUrlText = pendingSharedText,
-                    onSharedUrlConsumed = { pendingSharedText = null }
+                    onSharedUrlConsumed = { pendingSharedText = null },
+                    onRequestAppPermissions = { requestMissingPermissions() },
+                    hasRequiredPermissions = { hasAllRecommendedPermissions() },
+                    permissionTriggerVersion = permissionTriggerVersion
                 )
             }
         }
@@ -57,20 +63,27 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun requestMissingPermissions() {
-        val needed = buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
-                ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
+    private fun requiredRuntimePermissions(): List<String> = buildList {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            add(Manifest.permission.POST_NOTIFICATIONS)
+            add(Manifest.permission.READ_MEDIA_VIDEO)
+            add(Manifest.permission.READ_MEDIA_AUDIO)
+        } else {
+            add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
                 add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
             }
+        }
+    }
+
+    private fun hasAllRecommendedPermissions(): Boolean =
+        requiredRuntimePermissions().all { perm ->
+            ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED
+        }
+
+    private fun requestMissingPermissions() {
+        val needed = requiredRuntimePermissions().filter { perm ->
+            ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED
         }
         if (needed.isNotEmpty()) {
             permissionLauncher.launch(needed.toTypedArray())

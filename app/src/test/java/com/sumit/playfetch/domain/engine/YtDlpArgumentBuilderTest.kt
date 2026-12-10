@@ -103,5 +103,19 @@ class YtDlpArgumentBuilderTest {
             config = DownloadFormatConfig()
         )
         assertTrue(args.containsKey("--no-playlist"))
+        assertTrue(args.containsKey("--force-ipv4"))
+    }
+
+    @Test
+    fun `adds quickjs runtime and ejs remote components when libqjs path provided`() {
+        val args = YtDlpArgumentBuilder.buildDownloadArgs(
+            outputTemplate = "/tmp/out.%(ext)s",
+            config = DownloadFormatConfig(),
+            quickJsPath = "/data/app/lib/arm64/libqjs.so",
+            playerClientsOverride = "android_vr,tv"
+        )
+        assertEquals("quickjs:/data/app/lib/arm64/libqjs.so", args["--js-runtimes"])
+        assertEquals("ejs:github", args["--remote-components"])
+        assertEquals("youtube:player_client=android_vr,tv", args["--extractor-args"])
     }
 }

@@ -77,13 +77,14 @@ jobs:
           name: PlayFetch-APKs
           path: dist-apks
 
-      - name: Publish Latest Build Release on main
+      - name: Publish Release on main
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest-dev
-          name: PlayFetch Latest Build
-          prerelease: true
+          tag_name: v1.0.0
+          name: PlayFetch v1.0.0
+          prerelease: false
+          make_latest: true
           generate_release_notes: true
           files: dist-apks/*.apk
         env:
@@ -93,6 +94,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: false
+          make_latest: true
           generate_release_notes: true
           files: dist-apks/*.apk
         env:

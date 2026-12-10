@@ -136,7 +136,11 @@ class DownloadForegroundService : Service() {
                     val activeCount = activeJobs.size
 
                     if (queued.isEmpty() && activeCount == 0) {
-                        break
+                        delay(250L)
+                        if (dao.getQueuedTasks().isEmpty() && activeJobs.isEmpty()) {
+                            break
+                        }
+                        continue
                     }
 
                     if (settings.wifiOnly && !isUnmeteredOrWifiConnected()) {

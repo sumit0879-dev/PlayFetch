@@ -80,6 +80,7 @@ object YtDlpJsonParser {
         return root.entries.orEmpty().mapNotNull { entry ->
             val id = entry.id?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val title = entry.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            if (entry.type == "channel" || id.startsWith("UC")) return@mapNotNull null
             val isPlaylist = entry.type == "playlist" ||
                 entry.url?.contains("playlist?list=") == true ||
                 id.startsWith("PL") || id.startsWith("OLAK")

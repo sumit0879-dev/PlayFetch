@@ -27,7 +27,7 @@ class PlayFetchApplication : Application() {
             runCatching {
                 downloadTaskDao.markInterruptedRunningAsFailed(System.currentTimeMillis())
             }
-            runCatching { youtubeDlEngine.ensureInitialized() }
+            runCatching { youtubeDlEngine.ensureInitializedAndFresh() }
         }
     }
 }
