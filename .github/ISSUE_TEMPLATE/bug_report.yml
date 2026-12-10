@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a crash, download failure, or unexpected behavior in PlayFetch
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What happened vs what you expected?
+    validations:
+      required: true
+  - type: input
+    id: android_version
+    attributes:
+      label: Android Version & Device
+      placeholder: e.g., Android 14 / Pixel 7
+    validations:
+      required: true
+  - type: input
+    id: url_type
+    attributes:
+      label: Video / Playlist Type (do not include private links)
+      placeholder: e.g., Public YouTube Playlist (25 videos) / Single Video
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Paste link in Home tab
+        2. Select 1080p MP4
+        3. Tap Download
+    validations:
+      required: true

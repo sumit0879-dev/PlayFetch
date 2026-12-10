@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">PlayFetch</string>
+    <string name="download_notification_channel_name">PlayFetch Downloads</string>
+    <string name="download_notification_channel_desc">Shows active playlist and video download progress</string>
+</resources>
