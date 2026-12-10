@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.documentfile.provider.DocumentFile
 import com.sumit.playfetch.domain.engine.FilenameSanitizer
@@ -114,6 +115,7 @@ class MediaStorageExporter @Inject constructor(
         )
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun exportToMediaStoreDownloads(
         stagedFile: File,
         safeSubfolder: String?,
@@ -165,6 +167,7 @@ class MediaStorageExporter @Inject constructor(
         )
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun resolveUniqueMediaStoreName(
         resolver: android.content.ContentResolver,
         relativeDir: String,
@@ -201,6 +204,7 @@ class MediaStorageExporter @Inject constructor(
         return "$stem ($counter)$ext"
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun queryDisplayName(
         resolver: android.content.ContentResolver,
         uri: Uri
