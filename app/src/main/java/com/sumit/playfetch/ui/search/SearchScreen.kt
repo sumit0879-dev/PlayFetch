@@ -16,8 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -187,7 +187,7 @@ private fun SearchResultCard(
                 if (item.isPlaylist) {
                     AssistChip(
                         onClick = onInspect,
-                        leadingIcon = { Icon(Icons.Default.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text("Playlist") }
                     )
                 }
@@ -195,7 +195,7 @@ private fun SearchResultCard(
 
             IconButton(onClick = onClick) {
                 Icon(
-                    imageVector = if (item.isPlaylist) Icons.Default.PlaylistPlay else Icons.Default.Download,
+                    imageVector = if (item.isPlaylist) Icons.AutoMirrored.Filled.PlaylistPlay else Icons.Default.Download,
                     contentDescription = if (item.isPlaylist) "Open Playlist" else "Download"
                 )
             }

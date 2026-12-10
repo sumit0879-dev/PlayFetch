@@ -14,7 +14,7 @@ object FilenameSanitizer {
             .trim('.')
             .trim()
 
-        if (cleaned.isBlank()) {
+        if (cleaned.isBlank() || cleaned.all { it == '_' || it == '.' || it == ' ' }) {
             return "PlayFetch_Media"
         }
 
@@ -24,7 +24,11 @@ object FilenameSanitizer {
             cleaned
         }
 
-        return capped.ifBlank { "PlayFetch_Media" }
+        return if (capped.isBlank() || capped.all { it == '_' || it == '.' || it == ' ' }) {
+            "PlayFetch_Media"
+        } else {
+            capped
+        }
     }
 
     fun buildOutputStem(title: String, playlistIndex: Int?): String {
