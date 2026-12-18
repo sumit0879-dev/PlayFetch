@@ -107,13 +107,13 @@ jobs:
 
       - name: Build signed universal APK
         env:
-          VERSION_CODE: ${{ github.run_number + 1 }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/playfetch-release.keystore
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
           gradle assembleRelease -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
           mkdir -p dist-apks
           APK_PATH=$(find app/build/outputs/apk/release -type f -name '*universal*.apk' -print -quit)
