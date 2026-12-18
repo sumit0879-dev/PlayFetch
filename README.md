@@ -88,7 +88,7 @@ Built APKs will be in `app/build/outputs/apk/debug/`.
 
 ## Automated Releases and App Updates
 
-Every successful `Android CI & APK Build` run on `main` triggers the `Release Android APK` workflow. It rebuilds the exact tested commit, signs a universal APK, and publishes a versioned GitHub release. The app checks the latest stable release from Settings and uses Android's package installer to apply an update; Android requires the user to confirm installation.
+After the test, lint, and APK build jobs pass on `main`, the same workflow signs a universal APK and publishes a versioned GitHub release. The app checks the latest stable release from Settings and uses Android's package installer to apply an update; Android requires the user to confirm installation.
 
 To enable signed releases, create a persistent Android signing keystore and add these repository Actions secrets under **Settings → Secrets and variables → Actions**:
 
