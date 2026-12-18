@@ -178,7 +178,7 @@ class GitHubAppUpdater @Inject constructor(
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("User-Agent", "PlayFetch")
         }
-        try {
+        return try {
             val statusCode = connection.responseCode
             if (statusCode !in 200..299) {
                 throw IOException("GitHub update check failed: HTTP $statusCode")
