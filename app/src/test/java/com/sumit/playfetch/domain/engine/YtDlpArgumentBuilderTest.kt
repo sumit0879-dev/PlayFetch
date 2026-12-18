@@ -104,6 +104,9 @@ class YtDlpArgumentBuilderTest {
         )
         assertTrue(args.containsKey("--no-playlist"))
         assertTrue(args.containsKey("--force-ipv4"))
+        assertEquals("1", args["--sleep-requests"])
+        assertEquals("2", args["--sleep-interval"])
+        assertEquals("5", args["--max-sleep-interval"])
     }
 
     @Test

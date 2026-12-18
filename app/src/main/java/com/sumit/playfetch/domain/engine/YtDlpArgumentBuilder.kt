@@ -62,6 +62,9 @@ object YtDlpArgumentBuilder {
         args["--newline"] = null
         args["--retries"] = "3"
         args["--fragment-retries"] = "3"
+        args["--sleep-requests"] = "1"
+        args["--sleep-interval"] = "2"
+        args["--max-sleep-interval"] = "5"
         if (forceIpv4) {
             args["--force-ipv4"] = null
         }

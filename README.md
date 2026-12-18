@@ -27,6 +27,7 @@
   - **Audio Only (No Video):** `.mp3`, `.m4a`, `.opus`, `.flac` with metadata & embedded thumbnails
 - **Queue & Individual File Saving:** Downloads run via a persistent Foreground Service queue (sequential or 1–3 concurrent items). Each completed item is immediately exported as an individual playable file into your chosen folder (`<Folder>/<Playlist_Name>/`) — never packed into a ZIP.
 - **In-App Engine Updates:** Update `yt-dlp` (`STABLE` or `NIGHTLY`) right from Settings whenever YouTube changes extraction rules.
+- **In-App App Updates:** Check GitHub Releases from Settings, download the latest universal APK, and hand it to Android's package installer.
 
 ---
 
@@ -84,6 +85,20 @@ PlayFetch/
 ```
 
 Built APKs will be in `app/build/outputs/apk/debug/`.
+
+## Automated Releases and App Updates
+
+Every successful `Android CI & APK Build` run on `main` triggers the `Release Android APK` workflow. It rebuilds the exact tested commit, signs a universal APK, and publishes a versioned GitHub release. The app checks the latest stable release from Settings and uses Android's package installer to apply an update; Android requires the user to confirm installation.
+
+To enable signed releases, create a persistent Android signing keystore and add these repository Actions secrets under **Settings → Secrets and variables → Actions**:
+
+- `ANDROID_KEYSTORE_BASE64`: Base64-encoded keystore file
+- `ANDROID_KEYSTORE_PASSWORD`: Keystore password
+- `ANDROID_KEY_ALIAS`: Signing key alias
+- `ANDROID_KEY_PASSWORD`: Signing key password
+
+Keep a secure backup of the keystore. Every release must use the same signing key or Android will reject it as an update. Do not commit the keystore or passwords to the repository.
+The existing published APKs were debug-signed; users upgrading from those builds may need to uninstall the old app once before installing the first release-signed APK. This removes local app data.
 
 ---
 
