@@ -6,9 +6,12 @@ import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.sumit.playfetch.BuildConfig
 import com.sumit.playfetch.data.downloader.YoutubeDlEngine
 import com.sumit.playfetch.data.preferences.SettingsPreferences
 import com.sumit.playfetch.data.preferences.UserSettings
+import com.sumit.playfetch.data.update.AppUpdateInfo
+import com.sumit.playfetch.data.update.GitHubAppUpdater
 import com.sumit.playfetch.domain.model.DownloadFormatConfig
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -17,13 +20,20 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 data class SettingsUiStatus(
     val isUpdatingEngine: Boolean = false,
     val updateStatusMessage: String? = null,
+    val isCheckingAppUpdate: Boolean = false,
+    val isDownloadingAppUpdate: Boolean = false,
+    val appUpdate: AppUpdateInfo? = null,
+    val downloadedAppUpdate: File? = null,
+    val appUpdateMessage: String? = null,
     val showDefaultFormatSheet: Boolean = false
 )
 
@@ -31,7 +41,8 @@ data class SettingsUiStatus(
 class SettingsViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val settingsPreferences: SettingsPreferences,
-    private val youtubeDlEngine: YoutubeDlEngine
+    private val youtubeDlEngine: YoutubeDlEngine,
+    private val githubAppUpdater: GitHubAppUpdater
 ) : ViewModel() {
 
     val settings: StateFlow<UserSettings> = settingsPreferences.settingsFlow
@@ -45,6 +56,91 @@ class SettingsViewModel @Inject constructor(
             val version = runCatching { youtubeDlEngine.currentVersion() }.getOrNull()
             if (!version.isNullOrBlank()) {
                 settingsPreferences.setYtDlpVersion(version)
+            }
+        }
+    }
+
+    fun checkForAppUpdate() {
+        if (_uiStatus.value.isCheckingAppUpdate) return
+        viewModelScope.launch {
+            _uiStatus.update {
+                it.copy(isCheckingAppUpdate = true, appUpdateMessage = "Checking GitHub releases...")
+            }
+            try {
+                val update = githubAppUpdater.checkForUpdate(BuildConfig.VERSION_CODE)
+                _uiStatus.update {
+                    it.copy(
+                        isCheckingAppUpdate = false,
+                        appUpdate = update,
+                        downloadedAppUpdate = null,
+                        appUpdateMessage = update?.let { available ->
+                            "Version ${available.versionName} is available"
+                        } ?: "PlayFetch is up to date"
+                    )
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                _uiStatus.update {
+                    it.copy(
+                        isCheckingAppUpdate = false,
+                        appUpdateMessage = "Update check failed: ${error.message ?: "Network error"}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun downloadAppUpdate() {
+        val update = _uiStatus.value.appUpdate ?: return
+        if (_uiStatus.value.isDownloadingAppUpdate) return
+        viewModelScope.launch {
+            _uiStatus.update {
+                it.copy(isDownloadingAppUpdate = true, appUpdateMessage = "Downloading update...")
+            }
+            try {
+                val file = githubAppUpdater.downloadUpdate(update)
+                _uiStatus.update {
+                    it.copy(
+                        isDownloadingAppUpdate = false,
+                        downloadedAppUpdate = file,
+                        appUpdateMessage = "Update downloaded. Android will ask you to confirm installation."
+                    )
+                }
+                installDownloadedAppUpdate()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                _uiStatus.update {
+                    it.copy(
+                        isDownloadingAppUpdate = false,
+                        appUpdateMessage = "Update download failed: ${error.message ?: "Network error"}"
+                    )
+                }
+            }
+        }
+    }
+
+    fun installDownloadedAppUpdate() {
+        val file = _uiStatus.value.downloadedAppUpdate ?: return
+        try {
+            if (githubAppUpdater.canInstallPackages()) {
+                _uiStatus.update {
+                    it.copy(appUpdateMessage = "Opening Android installer...")
+                }
+                githubAppUpdater.installUpdate(file)
+            } else {
+                _uiStatus.update {
+                    it.copy(
+                        appUpdateMessage =
+                            "Allow PlayFetch to install apps, then return and tap Install Update."
+                    )
+                }
+                githubAppUpdater.openInstallPermissionSettings()
+            }
+        } catch (error: Exception) {
+            _uiStatus.update {
+                it.copy(appUpdateMessage = "Could not open installer: ${error.message ?: "Unknown error"}")
             }
         }
     }
